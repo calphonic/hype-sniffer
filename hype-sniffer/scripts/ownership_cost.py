@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Total ownership cost over 1, 3, 5 and 10 years, using Decimal.
+"""Price check and total ownership cost over 1, 3, 5 and 10 years.
+
+Uses Decimal. Store offers are compared as entered; nothing is fetched.
 
 Unknown costs are reported, never treated as zero. Repurchase of the whole
 product is a scenario, computed only when a lifespan and its basis are given.
@@ -89,24 +91,109 @@ def cost_for(product, years):
     return result
 
 
+CONDITIONAL = {"membership", "rebate", "conditional_discount"}
+FITS = ("yes", "yes_before_unknown_costs")
+
+
+def price_check(product, limit):
+    """Lowest verified price and whether a hard limit is met.
+
+    Only new offers without membership, rebate or conditional terms can set
+    the lowest price or show that a limit is met.
+    """
+    offers = []
+    for item in product.get("offers") or []:
+        total = item["price"] + sum(item[k] or 0 for k in ("shipping", "fees"))
+        offers.append({
+            "store": item["store"], "url": item["url"], "known_total": total,
+            "unknown": [k for k in ("shipping", "fees") if item[k] is None],
+            "condition": item["condition"], "flags": item["flags"],
+            "date_checked": item["date_checked"]})
+    offers.sort(key=lambda o: o["known_total"])
+    plain = [o for o in offers if o["condition"] == "new"
+             and not CONDITIONAL & set(o["flags"])]
+    complete = [o for o in plain if not o["unknown"]]
+    lowest = (complete or plain or [None])[0]
+    stores = len({o["store"].strip().casefold() for o in offers})
+
+    within = None
+    if limit is not None:
+        if any(o["known_total"] <= limit for o in complete):
+            within = "yes"
+        elif any(o["known_total"] <= limit for o in plain):
+            within = "yes_before_unknown_costs"
+        elif any(o["known_total"] <= limit and o["condition"] == "new"
+                 for o in offers):
+            within = "only_with_conditions"
+        elif any(o["condition"] == "new" for o in offers):
+            within = "no"
+        else:
+            within = "not_confirmed"
+
+    notes = []
+    if not offers:
+        notes.append("no verified price")
+    elif stores < 2:
+        notes.append("only %d store verified; do not drop the product for this"
+                     % stores)
+    if complete and any(o["unknown"] and o["known_total"]
+                        < complete[0]["known_total"] for o in plain):
+        notes.append("a cheaper listing has unknown shipping or fees")
+    for offer in offers:
+        offer["known_total"] = money(offer["known_total"])
+    return {
+        "lowest_verified": lowest,
+        "stores": stores,
+        "offers": offers,
+        "within_hard_limit": within,
+        "photo": product.get("photo_url") or "photo unavailable",
+        "notes": notes,
+    }
+
+
 def ownership(record):
     products = []
     for product in record["products"]:
         life = product.get("lifespan_years")
+        check = price_check(product, record.get("hard_price_limit"))
         products.append({
             "name": product["name"],
+            "price_check": check,
             "lifespan": ({"years": str(life["years"]), "basis": life["basis"]}
                          if life else None),
             "periods": [cost_for(product, y) for y in HORIZONS],
         })
+    limit = record.get("hard_price_limit")
+    picked = record.get("picks") or []
     return {"script": "ownership_cost", "currency": record["currency"],
+            "hard_price_limit": None if limit is None else money(limit),
+            "picks_outside_limit": [
+                p["name"] for p in products
+                if limit is not None and p["name"] in picked
+                and p["price_check"]["within_hard_limit"] not in FITS],
             "products": products}
 
 
 def render(result):
     lines = ["OWNERSHIP COST (%s)" % result["currency"]]
+    if result["hard_price_limit"]:
+        lines.append("Hard price limit: " + result["hard_price_limit"])
+        lines += ["NOT ALLOWED as a pick, price limit not met: " + name
+                  for name in result["picks_outside_limit"]]
     for product in result["products"]:
         lines += ["", product["name"]]
+        check = product["price_check"]
+        best = check["lowest_verified"]
+        if best:
+            lines.append("  Lowest verified: %s at %s (checked %s)%s" % (
+                best["known_total"], best["store"], best["date_checked"],
+                ", before unknown " + " and ".join(best["unknown"])
+                if best["unknown"] else ""))
+        if check["within_hard_limit"]:
+            lines.append("  Within hard limit: "
+                         + check["within_hard_limit"].replace("_", " "))
+        lines.append("  Photo: " + check["photo"])
+        lines += ["  Note: " + note for note in check["notes"]]
         if product["lifespan"]:
             lines.append(
                 "  Repurchase SCENARIO: assumed life %s years. Basis: %s"

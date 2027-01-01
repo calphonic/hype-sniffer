@@ -24,6 +24,10 @@ ACCESS = ("full", "snippet", "blocked")
 RELATIONSHIPS = ("independent", "affiliate", "sample", "paid", "unknown")
 SAFETY = ("none_found", "unresolved", "unchecked")
 COST_STATUS = ("documented", "estimated", "unknown")
+CONDITIONS = ("new", "open_box", "refurbished", "used")
+OFFER_FLAGS = ("membership", "rebate", "marketplace_seller",
+               "conditional_discount")
+MAX_PICKS = 5
 
 MAX_AMOUNT = Decimal("1000000000000")
 MIN_YEARS = Decimal("0.01")
@@ -37,6 +41,7 @@ SIMILARITY_THRESHOLD = 0.6   # shared shingles / shingles in the shorter text
 TRACKING_PARAMS = {
     "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid", "yclid",
     "mc_cid", "mc_eid", "igshid", "srsltid", "ref_src", "_ga",
+    "irclickid", "cjevent", "ranmid", "ransiteid", "affid", "aff_id",
 }
 
 
@@ -133,20 +138,59 @@ def _cost(value, where, extra=()):
     return value
 
 
+def _url(value, where):
+    _text(value, where)
+    try:
+        parts = urlsplit(value)
+        parts.port
+    except ValueError:
+        _fail(where, "is not a readable URL")
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        _fail(where, "must be a full http or https URL")
+
+
+def is_tracking_param(host, key):
+    """True for known tracking or affiliate query parameters."""
+    host, key = host.lower(), key.lower()
+    amazon = host.startswith("amazon.") or ".amazon." in host
+    youtube = host in ("youtube.com", "www.youtube.com", "youtu.be",
+                       "m.youtube.com")
+    return (key.startswith("utm_") or key in TRACKING_PARAMS
+            or (amazon and key in ("tag", "linkcode", "ascsubtag"))
+            or (youtube and key == "si"))
+
+
+def _offer(value, where):
+    _object(value, where, ("store", "url", "price", "shipping", "fees",
+                           "condition", "flags", "date_checked"))
+    _text(value["store"], where + ".store")
+    _url(value["url"], where + ".url")
+    parts = urlsplit(value["url"])
+    bad = [k for k, _ in parse_qsl(parts.query, keep_blank_values=True)
+           if is_tracking_param(parts.hostname, k)]
+    if bad:
+        _fail(where + ".url", "remove tracking or affiliate parameter(s): "
+              + ", ".join(bad))
+    value["price"] = _number(value["price"], where + ".price",
+                             Decimal(0), MAX_AMOUNT)
+    for key in ("shipping", "fees"):     # null means not established
+        if value[key] is not None:
+            value[key] = _number(value[key], "%s.%s" % (where, key),
+                                 Decimal(0), MAX_AMOUNT)
+    _choice(value["condition"], where + ".condition", CONDITIONS)
+    for flag in _list(value["flags"], where + ".flags"):
+        _choice(flag, where + ".flags", OFFER_FLAGS)
+    if _date(value["date_checked"], where + ".date_checked") is None:
+        _fail(where + ".date_checked", "every price needs the date checked")
+
+
 def _source(value, where):
     _object(value, where, (
         "id", "url", "type", "access", "origin", "author", "text",
         "relationship", "ownership_months", "model_verified",
         "publication_date"))
     _text(value["id"], where + ".id")
-    _text(value["url"], where + ".url")
-    try:
-        parts = urlsplit(value["url"])
-        parts.port
-    except ValueError:
-        _fail(where + ".url", "is not a readable URL")
-    if parts.scheme not in ("http", "https") or not parts.hostname:
-        _fail(where + ".url", "must be a full http or https URL")
+    _url(value["url"], where + ".url")
     _choice(value["type"], where + ".type", SOURCE_TYPES)
     _choice(value["access"], where + ".access", ACCESS)
     _text(value["origin"], where + ".origin")
@@ -168,7 +212,7 @@ def _source(value, where):
 def _product(value, where, known):
     _object(value, where, (
         "name", "new_product", "source_ids", "safety", "purchase",
-        "recurring", "parts"), ("lifespan_years",))
+        "recurring", "parts"), ("lifespan_years", "offers", "photo_url"))
     _text(value["name"], where + ".name")
     _boolean(value["new_product"], where + ".new_product")
     _id_list(value["source_ids"], where + ".source_ids", known)
@@ -183,6 +227,12 @@ def _product(value, where, known):
               "also list these in the product's source_ids: "
               + ", ".join(outside))
     _date(safety["date_checked"], where + ".safety.date_checked")
+
+    if value.get("offers") is not None:
+        for n, offer in enumerate(_list(value["offers"], where + ".offers")):
+            _offer(offer, "%s.offers[%d]" % (where, n))
+    if value.get("photo_url") is not None:
+        _url(value["photo_url"], where + ".photo_url")
 
     _cost(value["purchase"], where + ".purchase")
     # [] means "checked, there are none". "unknown" means not established.
@@ -212,7 +262,8 @@ def _product(value, where, known):
 def validate(record):
     """Check a parsed record, fill defaults and return it."""
     _object(record, "record", ("market", "currency", "sources", "products"),
-            ("long_term_months", "long_term_reason", "confirmed_duplicates"))
+            ("long_term_months", "long_term_reason", "confirmed_duplicates",
+             "picks", "hard_price_limit"))
     _text(record["market"], "market")
     _text(record["currency"], "currency")
 
@@ -256,6 +307,20 @@ def validate(record):
         if product["name"] in names:
             _fail("products[%d].name" % n, "duplicate product name")
         names.add(product["name"])
+
+    if record.get("picks") is not None:
+        picks = _list(record["picks"], "picks")
+        if len(picks) > MAX_PICKS:
+            _fail("picks", "no more than %d" % MAX_PICKS)
+        for pick in picks:
+            if not isinstance(pick, str) or pick not in names:
+                _fail("picks", "unknown product name: %r" % (pick,))
+        if len(set(picks)) != len(picks):
+            _fail("picks", "lists the same product twice")
+    if record.get("hard_price_limit") is not None:
+        record["hard_price_limit"] = _number(
+            record["hard_price_limit"], "hard_price_limit",
+            Decimal(0), MAX_AMOUNT)
     return record
 
 
@@ -339,15 +404,9 @@ def normalize_url(url):
         host = host[4:]
     if parts.port and parts.port not in (80, 443):
         host += ":%d" % parts.port
-    amazon = host.startswith("amazon.") or ".amazon." in host
-    youtube = host in ("youtube.com", "youtu.be", "m.youtube.com")
-    query = []
-    for key, value in parse_qsl(parts.query, keep_blank_values=True):
-        low = key.lower()
-        if (low.startswith("utm_") or low in TRACKING_PARAMS
-                or (amazon and low == "tag") or (youtube and low == "si")):
-            continue
-        query.append((key, value))
+    query = [(key, value) for key, value
+             in parse_qsl(parts.query, keep_blank_values=True)
+             if not is_tracking_param(host, key)]
     path = parts.path.rstrip("/")
     return host + path + ("?" + urlencode(sorted(query)) if query else "")
 

@@ -1,7 +1,7 @@
 """Acceptance tests. All sample data is invented for testing.
 
 Set SKILL_DIR to test another copy, for example an extracted zip:
-    SKILL_DIR=/path/to/hypesniffer python3 -m unittest -v
+    SKILL_DIR=/path/to/hype-sniffer python3 -m unittest -v
 """
 import copy
 import json
@@ -15,7 +15,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.abspath(
     os.environ.get("SKILL_DIR")
-    or os.path.join(HERE, "..", "hypesniffer"))
+    or os.path.join(HERE, "..", "hype-sniffer"))
 SCRIPTS = os.path.join(SKILL_DIR, "scripts")
 ALL = ("deduplicate.py", "evidence_audit.py", "ownership_cost.py")
 
@@ -506,7 +506,7 @@ class Whole(Base):
 
     def test_frontmatter(self):
         head = self.read_skill().split("---\n")[1].splitlines()
-        self.assertEqual(head[0], "name: hypesniffer")
+        self.assertEqual(head[0], "name: hype-sniffer")
         self.assertTrue(head[1].startswith("description: "))
         self.assertEqual(len(head), 2)
         self.assertLess(len(head[1][len("description: "):]), 200)
@@ -519,6 +519,180 @@ class Whole(Base):
                 found = re.findall(r"^(?:from|import) ([\w.]+)",
                                    handle.read(), re.M)
             self.assertLessEqual(set(found), allowed, script)
+
+
+def offer(store="A", price=700, **changes):
+    base = {"store": store, "url": "https://%s.test/item" % store.lower(),
+            "price": price, "shipping": 0, "fees": 0, "condition": "new",
+            "flags": [], "date_checked": "2027-01-01"}
+    base.update(changes)
+    return base
+
+
+def shelf(count, picks):
+    """A record with several well-evidenced products."""
+    data = record(good_sources())
+    first = data["products"][0]
+    data["products"] = [dict(copy.deepcopy(first), name="P%d" % n)
+                        for n in range(1, count + 1)]
+    data["picks"] = picks
+    return data
+
+
+class Picks(Base):
+    def test_five_picks_accepted(self):
+        names = ["P%d" % n for n in range(1, 6)]
+        got = self.result("evidence_audit.py", shelf(6, names))
+        self.assertEqual([p["allowed"] for p in got["picks"]], [True] * 5)
+
+    def test_sixth_pick_rejected(self):
+        self.assert_rejected(shelf(6, ["P%d" % n for n in range(1, 7)]),
+                             contains="no more than 5")
+
+    def test_duplicate_or_unknown_pick_rejected(self):
+        self.assert_rejected(shelf(2, ["P1", "P1"]), contains="twice")
+        self.assert_rejected(shelf(2, ["P9"]), contains="unknown product")
+
+    def test_thin_evidence_cannot_be_a_pick(self):
+        data = shelf(2, ["P1", "P2"])
+        data["products"][1]["safety"] = {
+            "status": "unchecked", "source_ids": [], "date_checked": None}
+        got = self.result("evidence_audit.py", data)
+        self.assertEqual([p["allowed"] for p in got["picks"]], [True, False])
+        text = self.run_script("evidence_audit.py", data, extra=()).stdout
+        self.assertIn("NOT ALLOWED", text)
+
+    def test_no_picks_is_valid(self):
+        got = self.result("evidence_audit.py", shelf(1, []))
+        self.assertEqual(got["picks"], [])
+
+
+class Prices(Base):
+    def check(self, offers, limit=750, **product):
+        data = record(good_sources(), dict(product, offers=offers),
+                      hard_price_limit=limit, picks=["Widget 1"])
+        result = self.result("ownership_cost.py", data)
+        return result, result["products"][0]["price_check"]
+
+    def test_limit_includes_shipping_and_fees(self):
+        for changes, want in (({"price": 750}, "yes"),
+                              ({"price": 750, "shipping": 0.01}, "no"),
+                              ({"price": 740, "fees": 20}, "no"),
+                              ({"price": 700, "shipping": None},
+                               "yes_before_unknown_costs")):
+            with self.subTest(changes=changes):
+                result, got = self.check([offer(**changes)])
+                self.assertEqual(got["within_hard_limit"], want)
+                self.assertEqual(result["picks_outside_limit"],
+                                 ["Widget 1"] if want == "no" else [])
+
+    def test_conditional_price_does_not_meet_limit(self):
+        result, got = self.check([
+            offer("A", 700, flags=["membership"]), offer("B", 800)])
+        self.assertEqual(got["within_hard_limit"], "only_with_conditions")
+        self.assertEqual(result["picks_outside_limit"], ["Widget 1"])
+
+    def test_no_price_does_not_confirm_limit(self):
+        result, got = self.check([])
+        self.assertEqual(got["within_hard_limit"], "not_confirmed")
+        self.assertEqual(result["picks_outside_limit"], ["Widget 1"])
+
+    def test_lowest_is_new_and_unconditional(self):
+        _, got = self.check([
+            offer("A", 500, condition="refurbished"),
+            offer("B", 550, flags=["rebate"]),
+            offer("C", 600, shipping=50), offer("D", 640)])
+        self.assertEqual(got["lowest_verified"]["store"], "D")
+        self.assertEqual(got["lowest_verified"]["known_total"], "640.00")
+
+    def test_one_store_is_noted_not_dropped(self):
+        result, got = self.check([offer()])
+        self.assertIn("only 1 store", got["notes"][0])
+        self.assertEqual(result["picks_outside_limit"], [])
+        audit = self.result("evidence_audit.py",
+                            record(good_sources(), {"offers": [offer()]},
+                                   picks=["Widget 1"]))
+        self.assertTrue(audit["picks"][0]["allowed"])
+
+    def test_missing_photo(self):
+        for extra in ({}, {"photo_url": None}):
+            self.assertEqual(self.check([offer()], **extra)[1]["photo"],
+                             "photo unavailable")
+        url = "https://maker.test/p.jpg"
+        self.assertEqual(self.check([], photo_url=url)[1]["photo"], url)
+
+    def test_tracking_and_affiliate_links_rejected(self):
+        for url in ("https://shop.test/p?utm_source=x",
+                    "https://www.amazon.com/dp/B0?tag=someone-20",
+                    "https://shop.test/p?irclickid=1"):
+            with self.subTest(url=url):
+                self.assert_rejected(
+                    record(good_sources(), {"offers": [offer(url=url)]}),
+                    contains="tracking or affiliate")
+
+    def test_undated_price_rejected(self):
+        self.assert_rejected(
+            record(good_sources(), {"offers": [offer(date_checked=None)]}),
+            contains="date")
+
+
+class Wording(unittest.TestCase):
+    """Text checks only. None of these tests how a model behaves."""
+
+    def text(self, *parts):
+        path = os.path.join(*parts)
+        with open(path, encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_description_is_exact(self):
+        self.assertIn(
+            '\ndescription: Use for "sniff this/these/the market", "check on '
+            'a product for me", or any request to find, compare or vet a '
+            'product to buy. Ranks up to 5 picks backed by evidence.\n',
+            self.text(SKILL_DIR, "SKILL.md"))
+
+    def test_rules_are_written(self):
+        skill = self.text(SKILL_DIR, "SKILL.md")
+        for phrase in (
+                "What are we sniffing out today?", "talk me out of it",
+                "Up to 5 picks", "My recommendation", "photo unavailable",
+                "are hard limits", "are flexible", "not enough evidence",
+                "Never hide a safety concern",
+                "Do not drop a strong pick for limited store coverage"):
+            self.assertIn(phrase, skill)
+
+    def test_readme_opening(self):
+        readme = self.text(HERE, "..", "README.md")
+        self.assertTrue(readme.startswith(
+            "# HypeSniffer\n*Something smells sponsored.* \U0001F438\n\n"
+            "**Picks. Pics. Prices. No BS.**\n"))
+
+    def repo_files(self):
+        root = os.path.join(HERE, "..")
+        for folder, dirs, files in os.walk(root):
+            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
+            for name in files:
+                if not name.endswith((".zip", ".DS_Store")):
+                    yield name, self.text(folder, name)
+
+    def test_the_frog_is_the_only_emoji(self):
+        found = [(name, char) for name, body in self.repo_files()
+                 for char in body if ord(char) >= 0x2600 and not
+                 0x3000 <= ord(char) < 0xF000]
+        self.assertEqual(found, [("README.md", "\U0001F438")])
+
+    def test_old_branding_is_gone(self):
+        old = re.compile("ve" + "tt|product[-_ ]?" + "research", re.I)
+        for name, body in self.repo_files():
+            self.assertIsNone(old.search(body), name)
+
+    def test_sniff_shortcut_block(self):
+        readme = self.text(HERE, "..", "README.md")
+        block = re.search(r"```markdown\n(.*?)```", readme, re.S).group(1)
+        for part in ("name: sniff\n", "$ARGUMENTS",
+                     "disable-model-invocation: true",
+                     "What are we sniffing out today?"):
+            self.assertIn(part, block)
 
 
 if __name__ == "__main__":

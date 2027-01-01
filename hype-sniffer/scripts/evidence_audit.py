@@ -227,10 +227,20 @@ def audit_product(product, record, groups, members, places):
     }
 
 
+def check_picks(record, products):
+    """A product that does not meet the requirements cannot be a pick."""
+    status = {p["name"]: p["status"] for p in products}
+    return [{"rank": n, "name": name, "status": status[name],
+             "allowed": status[name] != NOT_MET}
+            for n, name in enumerate(record.get("picks") or [], 1)]
+
+
 def audit(record):
     groups, members = _evidence_groups(record)
     places = _places(record)
     months = record["long_term_months"]
+    products = [audit_product(p, record, groups, members, places)
+                for p in record["products"]]
     return {
         "script": "evidence_audit",
         "market": record["market"],
@@ -238,8 +248,8 @@ def audit(record):
         "long_term_reason": record["long_term_reason"],
         "threshold_changed": months != DEFAULT_LONG_TERM_MONTHS,
         "disclaimer": DISCLAIMER,
-        "products": [audit_product(p, record, groups, members, places)
-                     for p in record["products"]],
+        "products": products,
+        "picks": check_picks(record, products),
     }
 
 
@@ -268,6 +278,12 @@ def render(result):
         lines += ["  Not counted: %s (%s)" % (e["id"], e["why"])
                   for e in p["excluded"]]
         lines += ["  Flag: " + f for f in p["flags"]]
+    if result["picks"]:
+        lines += ["", "Pick check (evidence only):"]
+        lines += ["  #%d %s: %s" % (
+            p["rank"], p["name"], "allowed" if p["allowed"]
+            else "NOT ALLOWED, evidence requirements not met")
+            for p in result["picks"]]
     lines += ["", result["disclaimer"]]
     return "\n".join(lines)
 

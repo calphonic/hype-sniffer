@@ -1,4 +1,17 @@
-# Manual test 12: Python unavailable (NOT behavior-tested)
+# Manual tests
+
+## Live behavior (none of these has been run in the apps)
+Send each in a new chat with the skill installed, except the last, which follows the first.
+
+1. `/sniff best TV under $750`: every pick costs $750 or less including known shipping; up to 5 picks; photos or "photo unavailable"; working store links.
+2. `/sniff I need a smart TV under $900 around 75 inches`: $900 is a hard limit, 75 inches is flexible and any other size is called out; no re-asking.
+3. `/sniff I need a dishwasher that will last`: long-term owner and repair evidence leads; at most 3 questions.
+4. `/sniff`: the reply is "What are we sniffing out today?"
+5. `Why number one over number two?`: full reasons with sources, requirements remembered.
+
+Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
+
+## Python unavailable (NOT behavior-tested)
 
 Run this in a chat where the skill is loaded and code execution is turned off. In Claude, if the skill will not load without code execution, paste the text of SKILL.md into the chat first. All data below is invented.
 
