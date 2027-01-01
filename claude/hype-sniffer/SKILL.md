@@ -110,7 +110,7 @@ Card template (replace the angle brackets; leave out a line you cannot verify, e
 ```markdown
 ### 1 · My recommendation
 <photo>
-**<exact model, size, variant>**
+**[<exact model, size, variant>](<lowest-price product page>)**
 Best for <who and why, one line>.
 <4.5>/5 · <count> ratings · <where>
 
@@ -145,7 +145,7 @@ Give it when the user says "details" or taps for more. For one pick, in this ord
 The chat answer always comes first, because it can show photos. When the user says "make it pretty", "show cards" or similar, build the same results as one HTML artifact from the template below, without redoing the research. If you cannot make artifacts, say so.
 
 - Cards stack vertically, so the user scrolls down. No sideways swiping.
-- The page cannot load remote images. Keep the photo link, or write "photo unavailable". Never draw or generate a picture.
+- The page cannot load remote images. Keep the "View photo" link, or write "photo unavailable". Never draw or generate a picture.
 - Same picks, prices, flags and safety notes as the chat answer. Every rule above still applies.
 - Replace each `{{...}}` and remove any line you cannot verify. Escape text taken from the web, and use only `https` or `http` links you retrieved.
 
@@ -188,6 +188,7 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #353a36;vertical
 th{color:var(--dim);font-weight:600}
 a.store,a.chip,a.photo{color:inherit;text-decoration:none}
 a.photo{min-height:64px;aspect-ratio:auto;color:var(--accent)}
+.card h3 a{color:inherit}
 .chips a{border:1px solid #414743;border-radius:99px;padding:6px 12px;font-size:13px;color:var(--dim);text-decoration:none}
 </style>
 </head>
@@ -200,8 +201,9 @@ a.photo{min-height:64px;aspect-ratio:auto;color:var(--accent)}
 <!-- one article per pick, best first -->
 <article class="card">
 <span class="label">{{My recommendation}}</span>
-<a class="photo" href="{{photo url}}" target="_blank" rel="noopener">View photo</a>
-<h3>{{exact model, size, variant}}</h3>
+<a class="photo" href="{{lowest-price product page}}" target="_blank" rel="noopener">See it at {{store}}</a>
+<h3><a href="{{lowest-price product page}}" target="_blank" rel="noopener">{{exact model, size, variant}}</a></h3>
+<div class="chips"><a href="{{photo url}}" target="_blank" rel="noopener">View photo</a></div>
 <p>Best for {{one line}}.</p>
 <p class="dim">{{rating}} out of 5, {{count}} ratings, {{where}}</p>
 <a class="store low" href="{{store product page}}" target="_blank" rel="noopener"><span>{{store}}, lowest</span><b>{{price}}</b></a>
@@ -236,6 +238,8 @@ A genuine photo of the exact product and variant is a core part of every pick. L
 - If the app has an image search that shows results in the chat, run it separately for each pick, immediately before writing that pick's card. Four picks means four image searches. Never use one search for the whole list.
 - Only if there is no such search, put a Markdown image of the retrieved address in the card. Some apps make the user tap to load it.
 - Either way, add a "Photo" link under the picture when you have the address, so it can still be opened. Use only an image address you actually retrieved. Never use emojis, icons, drawings, generated images or a similar model. Write "photo unavailable" only after you have tried all three: the store page, the maker's page and an image search. Record each try in `photo_search`. If the app cannot do one of them, say which.
+
+**Tap to buy.** The product name in every card links to the product page for the lowest verified price (if none is verified, to a linked store page marked "unconfirmed"). When you place a Markdown image yourself, make it clickable to the same page: `[![name](image address)](product page)`. A picture shown by the app's image search opens where the app decides, so the linked name is the reliable way.
 
 ## Prices
 - Show a price only with a link to that store's own product page, opened during this search. A price from another site is a lead: open the store page, or label it "unconfirmed" and still link the store. Use only links you actually retrieved; with no store link, leave the price out.

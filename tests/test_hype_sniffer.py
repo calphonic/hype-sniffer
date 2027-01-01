@@ -734,6 +734,8 @@ class Wording(unittest.TestCase):
                 "**Card check.**",
                 "Layout of the first answer",
                 "One photo per pick, every time",
+                "**Tap to buy.**",
+                "](<lowest-price product page>)",
                 "count the photos in your reply", "| Store | Price |",
                 "Skip and show recommendations",
                 "Up to 5 picks", "My recommendation", "photo unavailable",

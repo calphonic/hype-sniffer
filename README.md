@@ -52,5 +52,5 @@ In the Claude and ChatGPT apps there is no custom `/sniff` command. Typing it
 may open the app's own menu instead of sending it. Use "sniff this" there.
 
 ## Status
-Version 3.1.1. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
+Version 3.1.2. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
 Photos, prices and links depend on what the app can open.
