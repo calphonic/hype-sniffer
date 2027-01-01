@@ -12,6 +12,9 @@ Goal: save the user hours, find the product best suited to them, and take no pai
 ## Updating this skill
 Only when the user asks to update it: the latest version is on the `main` branch of https://github.com/calphonic/hype-sniffer, in the folder `claude/hype-sniffer/`. Copy the files exactly and replace the existing copy.
 
+## Every answer uses the card layout
+This is not optional. Before you write the first answer, read **Layout of the first answer** below and follow its order and card template exactly: My take, one card per pick with dividers between them, At a glance, the confidence line, then the follow-ups. Use the card template even for a single pick. Do not replace it with paragraphs, bullet lists or one big comparison table, and add no other sections.
+
 ## When to use it
 Use it for anything that leads to a purchase: searches, single product checks, comparisons, replacements, upgrades and "talk me out of it". Do not start research for a purely educational question ("how does a heat pump work?"); just answer it.
 
@@ -51,7 +54,7 @@ Modifiers never relax safety checks, commercial-bias rules, source labels or unc
 ## How many sources
 Keep it fast. A source is a page you opened and read; search snippets do not count.
 - `#quick`: about 8.
-- Normal: 15 to 20.
+- Normal: 10 to 15.
 - `#deep`: 15 to 30.
 
 Stop searching once you are in the range and the top picks are settled. Never go past the top of the range except to finish a safety or recall check, which is never skipped.

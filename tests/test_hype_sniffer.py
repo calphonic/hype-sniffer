@@ -735,7 +735,7 @@ class Wording(unittest.TestCase):
                 "Layout of the first answer",
                 "One photo per pick, every time",
                 "**Tap to buy.**",
-                "Normal: 15 to 20.", "`#deep`: 15 to 30.",
+                "Normal: 10 to 15.", "## Every answer uses the card layout", "`#deep`: 15 to 30.",
                 "Too few sources is not a failure.",
                 "](<lowest-price product page>)",
                 "count the photos in your reply", "| Store | Price |",
