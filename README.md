@@ -25,7 +25,8 @@ For ChatGPT, follow [CHATGPT.md](CHATGPT.md).
 - sniff the market: find the best in a category
 - /sniff followed by anything
 - details / compare these / why this one?
-- make it pretty: the same results as a card page (photos open as links)
+- Where code can run, results come as a card page with the photos built in; if a photo cannot be downloaded, it stays a link
+- make it pretty: rebuild that card page
 - Or just ask in your own words: "what are the 5 best air fryers?"
 - Options: #quick #deep #durability #value #budget $500
 
@@ -50,5 +51,5 @@ In the Claude and ChatGPT apps there is no custom `/sniff` command. Typing it
 may open the app's own menu instead of sending it. Use "sniff this" there.
 
 ## Status
-Version 3.0. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
+Version 2.2.2. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
 Photos, prices and links depend on what the app can open.
