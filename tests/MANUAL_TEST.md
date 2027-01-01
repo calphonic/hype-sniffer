@@ -15,6 +15,8 @@ Send each in a new chat with the skill installed, except the last, which follows
 
 8. After any answer, say `make it pretty` in the phone app: a card page appears, cards scroll downward, store and photo links open, and prices match the chat answer.
 
+9. On Android and iPhone, count the photos: every pick has its own, not only the first. Note whether any needs a tap to load.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)
