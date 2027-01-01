@@ -13,6 +13,8 @@ Send each in a new chat with the skill installed, except the last, which follows
 
 7. On a phone, check the layout of any answer above: a short take, one card per pick with the photo on top, a store table with working links, an at-a-glance table, then the follow-ups.
 
+8. After any answer, say `make it pretty` in the phone app: a card page appears, cards scroll downward, store and photo links open, and prices match the chat answer.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)

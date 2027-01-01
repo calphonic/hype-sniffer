@@ -739,6 +739,15 @@ class Wording(unittest.TestCase):
                 "Do not drop a strong pick for limited store coverage"):
             self.assertIn(phrase, skill)
 
+    def test_card_page_template(self):
+        page = re.search(r"```html\n(.*?)```",
+                         self.text(SKILL_DIR, "SKILL.md"), re.S).group(1)
+        self.assertTrue(page.startswith("<!DOCTYPE html>"))
+        self.assertIn(".cards{display:flex;flex-direction:column", page)
+        for banned in ("<img", "<script", "scroll-snap", "@import",
+                       "https://", "http://"):
+            self.assertNotIn(banned, page)
+
     def test_readme_opening(self):
         readme = self.text(HERE, "..", "README.md")
         self.assertTrue(readme.startswith(
