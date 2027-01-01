@@ -19,7 +19,7 @@ Both routes use the same `SKILL.md`, unchanged.
 
 ## B. Project
 1. On the web, hover over **Projects** in the sidebar and select **+**. Name it "HypeSniffer" and select **Create project**.
-2. Upload four files to the project: `SKILL.md`, `deduplicate.py`, `evidence_audit.py` and `ownership_cost.py`. Four files fits the Free limit of 5 (Go and Plus: 25; Pro, Business, Enterprise and Edu: 40).
+2. Upload four files to the project: [`SKILL.md`](hypesniffer/SKILL.md), and `deduplicate.py`, `evidence_audit.py` and `ownership_cost.py` from [`hypesniffer/scripts/`](hypesniffer/scripts). Four files fits the Free limit of 5 (Go and Plus: 25; Pro, Business, Enterprise and Edu: 40).
 3. Open the **•••** menu, then **Project settings**, and paste this into **Instructions**:
 
 ```
