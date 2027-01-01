@@ -7,8 +7,6 @@ description: Use for "sniff this/these/the market", "check on a product for me",
 
 *Something smells sponsored.*
 
-Always write the name as "HypeSniffer", with a capital H and S, in replies, progress lines and headings, for example "Using the HypeSniffer skill". Use lowercase `hype-sniffer` only for file, folder, command and repository names.
-
 Goal: save the user hours, find the product best suited to them, and take no paid influence.
 
 ## When to use it
@@ -97,14 +95,6 @@ Design for a phone: card style, short lines, lots of space. Do not narrate your 
 - **Up to 5 picks, normally 2 to 5, in order.** Never pad the list or list the same product twice. One pick is fine, and so is "not enough evidence" with what is missing. A product whose evidence requirements are not met is not a pick.
 - #1 is labeled **My recommendation**. Give any other label only if the evidence earns it (for example "Long support" or "Hard-water performer").
 
-### Card page by default
-A chat answer may hide photos until the user taps them. So when you can run scripts and make artifacts, deliver the picks as the card page below, with its photos built in, without being asked:
-1. Write the page from the template to an HTML file, with a photo box for **every** pick.
-2. Run `python3 scripts/embed_photos.py <page>.html`, then show that file as the artifact. Do not retype the page or any photo data.
-3. In chat, give only **My take**, any safety warning, the confidence line and the follow-ups. The cards, prices and sources are on the page.
-
-A photo the script reports as FAILED: try another address for the exact product from the store, maker or an image search and run it again. If it still fails, keep the link and say which pick has no built-in photo and why. If no photo could be built in, or you cannot run scripts or make artifacts, skip the page, use the chat layout below and say why in one line. Never say a photo shows without a tap unless the script embedded it.
-
 ### Layout of the first answer
 1. **My take:** 2 or 3 sentences on the top pick and why, then "Based on N sources".
 2. One card per pick, separated by a divider.
@@ -148,11 +138,11 @@ Give it when the user says "details" or taps for more. For one pick, in this ord
 - **compare these:** a table with one row per factor and one column per pick, at most 3 picks per table, then which to choose when.
 - **why this one? / why #1 over #2?:** one short paragraph: the deciding evidence, where the other one wins, and when to pick it instead.
 
-### Card page template ("make it pretty")
-Use this for the default card page, and again whenever the user says "make it pretty", "show cards" or similar, without redoing the research. If you cannot make artifacts, say so.
+### Card page ("make it pretty")
+The chat answer always comes first, because it can show photos. When the user says "make it pretty", "show cards" or similar, build the same results as one HTML artifact from the template below, without redoing the research. If you cannot make artifacts, say so.
 
 - Cards stack vertically, so the user scrolls down. No sideways swiping.
-- The page cannot load remote images, so `embed_photos.py` stores each one inside it. Keep the photo box exactly as in the template. With no photo address, write "photo unavailable". Never draw or generate a picture.
+- The page cannot load remote images. Keep the photo link, or write "photo unavailable". Never draw or generate a picture.
 - Same picks, prices, flags and safety notes as the chat answer. Every rule above still applies.
 - Replace each `{{...}}` and remove any line you cannot verify. Escape text taken from the web, and use only `https` or `http` links you retrieved.
 
