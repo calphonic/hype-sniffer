@@ -29,7 +29,9 @@ For ChatGPT, follow [chatgpt/README.md](chatgpt/README.md).
 - details / compare these / why this one?
 - make it pretty: the same results as a card page (photos open as links)
 - Or just ask in your own words: "what are the 5 best air fryers?"
-- Sources: #quick about 8, normal 9 to 15, #deep 15 to 30
+- #quick: 5 to 8 sources, 3+ websites, up to 3 picks
+- Normal: 9 to 15 sources, 5+ websites, up to 5 picks
+- #deep: 15 to 30 sources, 7+ websites, up to 5 picks
 - Options: #quick #deep #durability #value #budget $500
 
 ### /sniff in Claude Code
@@ -53,5 +55,5 @@ In the Claude and ChatGPT apps there is no custom `/sniff` command. Typing it
 may open the app's own menu instead of sending it. Use "sniff this" there.
 
 ## Status
-Version 3.4. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
+Version 3.5. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
 Photos, prices and links depend on what the app can open.

@@ -21,6 +21,14 @@ Send each in a new chat with the skill installed, except the last, which follows
 
 11. Time a normal request and a `#deep` one: each states how many sources it used, stays in its range, and still answers when it finds fewer.
 
+12. Depth, profile and coverage, each in a new chat:
+    - `/sniff best dishwasher detergent for hard water #quick`: 5 to 8 sources on 3+ websites, up to 3 picks, consumer-led.
+    - `/sniff best 75-inch TV under $900`: 9 to 15 sources on 5+ websites, up to 5 picks, balanced, $900 hard limit.
+    - `/sniff most reliable espresso machine under $1500 #deep`: 15 to 30 sources on 7+ websites, long-term and repair evidence. Note which profile it picks.
+    Each ends with one coverage line (sources, websites, profile, gaps) and says so when below a target.
+
+13. Ask it to update itself: it shows the proposed changes and waits for your yes before overwriting.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)

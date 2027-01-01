@@ -269,6 +269,24 @@ class Acceptance(Base):
         self.assertIn("not merged", pair["note"])
 
 
+class DefaultThreshold(Base):
+    """long_term_months and long_term_reason are optional."""
+
+    def test_records_without_long_term_fields_run_everywhere(self):
+        data = record(good_sources(months=12))
+        self.assertNotIn("long_term_months", data)
+        self.assertNotIn("long_term_reason", data)
+        for name in ALL:
+            with self.subTest(script=name):
+                self.result(name, copy.deepcopy(data))
+        self.assertEqual(self.audit(copy.deepcopy(data))["status"], MET)
+        got = self.result("evidence_audit.py", data)
+        self.assertEqual(got["long_term_months"], "12")
+        self.assertFalse(got["threshold_changed"])
+        text = self.run_script("evidence_audit.py", data, extra=()).stdout
+        self.assertIn("Long-term threshold: 12 months", text)
+
+
 class EvidenceRules(Base):
     def test_place_names_are_normalized(self):
         for first, second in (("Reddit", "reddit.com"),
@@ -736,6 +754,12 @@ class Wording(unittest.TestCase):
                 "One photo per pick, every time",
                 "**Tap to buy.**",
                 "Normal: 9 to 15.", "## Check these first",
+                "## Counting sources", "## Profiles", "## Other sources",
+                "**Consumer-led**", "**Specialist-led**", "**Balanced**",
+                "At least 3 websites, up to 3 picks",
+                "At least 5 websites, up to 5 picks",
+                "At least 7 websites, up to 5 picks",
+                "The coverage line", "wait for the user to confirm",
                 "**Reddit:**", "**YouTube:** subtitles and comments only",
                 "**Consumer Reports:**", "never get around the paywall", "## Every answer uses the card layout", "`#deep`: 15 to 30.",
                 "Too few sources is not a failure.",
