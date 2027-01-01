@@ -873,9 +873,9 @@ class Editions(unittest.TestCase):
 
     def test_zips_match_the_folders(self):
         for archive, folder, prefix in (
-                (("claude", "hype-sniffer.zip"), self.CLAUDE,
+                (("claude", "HypeSniffer.zip"), self.CLAUDE,
                  "hype-sniffer/"),
-                (("chatgpt", "hype-sniffer-chatgpt.zip"), self.PLUGIN, "")):
+                (("chatgpt", "HypeSniffer-chatgpt.zip"), self.PLUGIN, "")):
             with zipfile.ZipFile(os.path.join(self.ROOT, *archive)) as z:
                 packed = {n: z.read(n) for n in z.namelist()}
             wanted = {}

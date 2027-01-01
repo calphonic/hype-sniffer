@@ -5,7 +5,7 @@
 Checked against official OpenAI pages on 2027-01-01. Nothing here has been tested in ChatGPT yet. Menus change, so trust what you see over this page.
 
 ## Route A: plugin ZIP on the web
-1. Click [hype-sniffer-chatgpt.zip](hype-sniffer-chatgpt.zip), then "Download raw file". Don't unzip it.
+1. Click [HypeSniffer-chatgpt.zip](HypeSniffer-chatgpt.zip), then "Download raw file". Don't unzip it.
 2. In ChatGPT on the web, open **Plugins**, select **Add**, then **Add ZIP file**, and choose it.
 3. Start a new chat and say `sniff this: <what you want to buy>`.
 

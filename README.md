@@ -12,7 +12,7 @@ There are two versions: **[Claude](claude/)** and **[ChatGPT](chatgpt/)**. The r
 
 ## Install in Claude
 1. Turn on code execution: Settings > Capabilities, "Code execution and file
-   creation". Then click [hype-sniffer.zip](claude/hype-sniffer.zip) and "Download raw
+   creation". Then click [HypeSniffer.zip](claude/HypeSniffer.zip) and "Download raw
    file". Don't unzip it.
 2. In Claude, open Plugins, choose Add, then Upload plugin, and pick the zip.
    If you see Customize instead: Customize > Skills > + > Create skill > Upload
@@ -55,5 +55,5 @@ In the Claude and ChatGPT apps there is no custom `/sniff` command. Typing it
 may open the app's own menu instead of sending it. Use "sniff this" there.
 
 ## Status
-Version 3.5. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
+Version 3.5.1. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
 Photos, prices and links depend on what the app can open.
