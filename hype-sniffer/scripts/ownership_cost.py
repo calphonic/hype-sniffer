@@ -14,7 +14,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from deduplicate import run_cli  # noqa: E402
+from deduplicate import PHOTO_PLACES, run_cli  # noqa: E402
 
 HORIZONS = (1, 3, 5, 10)
 CATEGORIES = ("purchase", "recurring", "parts", "repurchase")
@@ -171,6 +171,24 @@ def price_check(product, limit, search_date):
     }
 
 
+def card_check(product, record):
+    """What a pick still needs before it can be sent."""
+    missing = []
+    if not product.get("photo_url"):
+        tried = product.get("photo_search") or {}
+        untried = [p.replace("_", " ") for p in PHOTO_PLACES
+                   if not tried.get(p)]
+        if untried:
+            missing.append("photo (not yet tried: %s)" % ", ".join(untried))
+    if not product.get("offers"):
+        missing.append("linked price")
+    if not any(s["id"] in product["source_ids"] and s["access"] == "full"
+               and s["model_verified"] and s["relationship"] != "paid"
+               for s in record["sources"]):
+        missing.append("research link")
+    return missing
+
+
 def ownership(record):
     given = record.get("search_date")
     search_date = (datetime.date.fromisoformat(given) if given
@@ -195,6 +213,10 @@ def ownership(record):
                 p["name"] for p in products
                 if limit is not None and p["name"] in picked
                 and p["price_check"]["within_hard_limit"] not in FITS],
+            "incomplete_cards": [
+                {"name": p["name"], "missing": card_check(p, record)}
+                for name in picked for p in record["products"]
+                if p["name"] == name and card_check(p, record)],
             "products": products}
 
 
@@ -204,6 +226,9 @@ def render(result):
         lines.append("Hard price limit: " + result["hard_price_limit"])
         lines += ["NOT ALLOWED as a pick, price limit not met: " + name
                   for name in result["picks_outside_limit"]]
+    lines += ["CARD INCOMPLETE, do not send: %s. Missing: %s"
+              % (c["name"], "; ".join(c["missing"]))
+              for c in result["incomplete_cards"]]
     for product in result["products"]:
         lines += ["", product["name"]]
         check = product["price_check"]

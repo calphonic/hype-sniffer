@@ -28,6 +28,7 @@ CONDITIONS = ("new", "open_box", "refurbished", "used")
 OFFER_FLAGS = ("membership", "rebate", "marketplace_seller",
                "conditional_discount")
 MAX_PICKS = 5
+PHOTO_PLACES = ("store_page", "maker_page", "image_search")
 
 MAX_AMOUNT = Decimal("1000000000000")
 MIN_YEARS = Decimal("0.01")
@@ -214,7 +215,8 @@ def _source(value, where):
 def _product(value, where, known):
     _object(value, where, (
         "name", "new_product", "source_ids", "safety", "purchase",
-        "recurring", "parts"), ("lifespan_years", "offers", "photo_url"))
+        "recurring", "parts"), ("lifespan_years", "offers", "photo_url",
+                                "photo_search"))
     _text(value["name"], where + ".name")
     _boolean(value["new_product"], where + ".new_product")
     _id_list(value["source_ids"], where + ".source_ids", known)
@@ -235,6 +237,12 @@ def _product(value, where, known):
             _offer(offer, "%s.offers[%d]" % (where, n))
     if value.get("photo_url") is not None:
         _url(value["photo_url"], where + ".photo_url")
+
+    if value.get("photo_search") is not None:
+        at = where + ".photo_search"
+        _object(value["photo_search"], at, PHOTO_PLACES)
+        for place in PHOTO_PLACES:
+            _boolean(value["photo_search"][place], "%s.%s" % (at, place))
 
     _cost(value["purchase"], where + ".purchase")
     # [] means "checked, there are none". "unknown" means not established.

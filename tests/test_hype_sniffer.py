@@ -663,6 +663,48 @@ class Prices(Base):
             contains="date")
 
 
+class Cards(Base):
+    def cards(self, sources=None, **product):
+        data = record(sources or good_sources(), product,
+                      picks=["Widget 1"], search_date="2027-01-01")
+        return self.result("ownership_cost.py", data)["incomplete_cards"]
+
+    def complete(self, **changes):
+        base = {"photo_url": "https://maker.test/p.jpg", "offers": [offer()]}
+        base.update(changes)
+        return base
+
+    def test_complete_card_passes(self):
+        self.assertEqual(self.cards(**self.complete()), [])
+
+    def test_no_photo_needs_all_three_tries(self):
+        tried = {"store_page": True, "maker_page": True, "image_search": True}
+        self.assertEqual(self.cards(**self.complete(
+            photo_url=None, photo_search=tried)), [])
+        for place in tried:
+            with self.subTest(untried=place):
+                got = self.cards(**self.complete(
+                    photo_url=None,
+                    photo_search=dict(tried, **{place: False})))
+                self.assertIn(place.replace("_", " "), got[0]["missing"][0])
+        self.assertTrue(self.cards(**self.complete(photo_url=None)))
+
+    def test_missing_price_or_research_link(self):
+        self.assertEqual(self.cards(**self.complete(offers=[]))[0]["missing"],
+                         ["linked price"])
+        sources = good_sources()
+        for source in sources:
+            source["access"] = "snippet"
+        self.assertEqual(
+            self.cards(sources, **self.complete())[0]["missing"],
+            ["research link"])
+
+    def test_incomplete_card_is_printed(self):
+        data = record(good_sources(), {}, picks=["Widget 1"])
+        text = self.run_script("ownership_cost.py", data, extra=()).stdout
+        self.assertIn("CARD INCOMPLETE", text)
+
+
 class Wording(unittest.TestCase):
     """Text checks only. None of these tests how a model behaves."""
 
@@ -687,6 +729,8 @@ class Wording(unittest.TestCase):
                 "Judge the meaning, not the words",
                 "opened during this search",
                 "every store named has a link",
+                "Give no recommendation list until the scripts have run",
+                "**Card check.**",
                 "Up to 5 picks", "My recommendation", "photo unavailable",
                 "are hard limits", "are flexible", "not enough evidence",
                 "Never hide a safety concern",
