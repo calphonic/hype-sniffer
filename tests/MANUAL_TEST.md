@@ -19,6 +19,8 @@ Send each in a new chat with the skill installed, except the last, which follows
 
 10. ChatGPT: install the ZIP, check the plugin is shown as HypeSniffer, run test 1, and ask it to show the script command it ran.
 
+11. Time a normal request and a `#deep` one: each states how many sources it used, stays in its range, and still answers when it finds fewer.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)
