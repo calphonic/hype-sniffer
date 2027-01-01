@@ -8,16 +8,18 @@ Finds what to buy. It checks real owner experience, long-term failures, safety
 and paid influence, then gives up to 5 picks with a photo, store prices and
 research links, or tells you not to buy.
 
+There are two versions: **[Claude](claude/)** and **[ChatGPT](chatgpt/)**. The research method is the same.
+
 ## Install in Claude
 1. Turn on code execution: Settings > Capabilities, "Code execution and file
-   creation". Then click [hype-sniffer.zip](hype-sniffer.zip) and "Download raw
+   creation". Then click [hype-sniffer.zip](claude/hype-sniffer.zip) and "Download raw
    file". Don't unzip it.
 2. In Claude, open Plugins, choose Add, then Upload plugin, and pick the zip.
    If you see Customize instead: Customize > Skills > + > Create skill > Upload
    a skill. ([Claude's help page](https://support.claude.com/en/articles/12512180-use-skills-in-claude))
 3. Start a new chat and say: sniff this: (what you want to buy)
 
-For ChatGPT, follow [CHATGPT.md](CHATGPT.md).
+For ChatGPT, follow [chatgpt/README.md](chatgpt/README.md).
 
 ## Commands
 - sniff this / sniff this for me / check on a product for me
@@ -30,7 +32,7 @@ For ChatGPT, follow [CHATGPT.md](CHATGPT.md).
 - Options: #quick #deep #durability #value #budget $500
 
 ### /sniff in Claude Code
-Copy the `hype-sniffer` folder into `~/.claude/skills/`. Then create
+Copy the `claude/hype-sniffer` folder into `~/.claude/skills/`. Then create
 `~/.claude/skills/sniff/SKILL.md` containing:
 
 ```markdown
@@ -50,5 +52,5 @@ In the Claude and ChatGPT apps there is no custom `/sniff` command. Typing it
 may open the app's own menu instead of sending it. Use "sniff this" there.
 
 ## Status
-Version 3.0.1. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
+Version 3.1. Early release, check sources. Not yet tested inside the Claude or ChatGPT apps.
 Photos, prices and links depend on what the app can open.

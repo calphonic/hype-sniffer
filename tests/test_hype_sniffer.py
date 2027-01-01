@@ -1,7 +1,7 @@
 """Acceptance tests. All sample data is invented for testing.
 
 Set SKILL_DIR to test another copy, for example an extracted zip:
-    SKILL_DIR=/path/to/hype-sniffer python3 -m unittest -v
+    SKILL_DIR=/path/to/claude/hype-sniffer python3 -m unittest -v
 """
 import copy
 import json
@@ -11,11 +11,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.abspath(
     os.environ.get("SKILL_DIR")
-    or os.path.join(HERE, "..", "hype-sniffer"))
+    or os.path.join(HERE, "..", "claude", "hype-sniffer"))
 SCRIPTS = os.path.join(SKILL_DIR, "scripts")
 ALL = ("deduplicate.py", "evidence_audit.py", "ownership_cost.py")
 
@@ -782,6 +783,68 @@ class Wording(unittest.TestCase):
                      "disable-model-invocation: true",
                      "What are we sniffing out today?"):
             self.assertIn(part, block)
+
+
+class Editions(unittest.TestCase):
+    """The Claude and ChatGPT versions share one method and one set of code."""
+    ROOT = os.path.join(HERE, "..")
+    CLAUDE = os.path.join(ROOT, "claude", "hype-sniffer")
+    PLUGIN = os.path.join(ROOT, "chatgpt", "hype-sniffer")
+    GPT = os.path.join(PLUGIN, "skills", "hype-sniffer")
+
+    def read(self, *parts):
+        with open(os.path.join(*parts), "rb") as handle:
+            return handle.read()
+
+    def sections(self, folder):
+        text = self.read(folder, "SKILL.md").decode("utf-8")
+        parts = re.split(r"(?m)^## (?=[A-Z])", text)
+        return {p.split("\n", 1)[0]: p for p in parts}
+
+    def test_scripts_are_identical(self):
+        for name in ALL:
+            self.assertEqual(self.read(self.CLAUDE, "scripts", name),
+                             self.read(self.GPT, "scripts", name), name)
+
+    def test_method_is_identical(self):
+        a, b = self.sections(self.CLAUDE), self.sections(self.GPT)
+        platform = {"Updating this skill", "Results", "Photos",
+                    "Research tools", "Extras on request"}
+        self.assertEqual(set(a) - platform, set(b) - platform)
+        for name in set(a) - platform:
+            self.assertEqual(a[name], b[name], name)
+        cut = "### Card page"
+        self.assertEqual(a["Results"].split(cut)[0],
+                         b["Results"].split(cut)[0])
+
+    def test_plugin_manifest_and_marketplace(self):
+        manifest = json.loads(self.read(self.PLUGIN, "plugin.json"))
+        self.assertEqual(manifest["name"], "hype-sniffer")
+        shown = manifest["extensions"]["com.openai"]["interface"]
+        self.assertEqual(shown["displayName"], "HypeSniffer")
+        self.assertLessEqual(len(shown["shortDescription"]), 30)
+        market = json.loads(self.read(
+            self.ROOT, ".agents", "plugins", "marketplace.json"))
+        path = market["plugins"][0]["source"]["path"]
+        self.assertTrue(os.path.isfile(
+            os.path.join(self.ROOT, path, "plugin.json")))
+
+    def test_zips_match_the_folders(self):
+        for archive, folder, prefix in (
+                (("claude", "hype-sniffer.zip"), self.CLAUDE,
+                 "hype-sniffer/"),
+                (("chatgpt", "hype-sniffer-chatgpt.zip"), self.PLUGIN, "")):
+            with zipfile.ZipFile(os.path.join(self.ROOT, *archive)) as z:
+                packed = {n: z.read(n) for n in z.namelist()}
+            wanted = {}
+            for base, dirs, files in os.walk(folder):
+                dirs[:] = [d for d in dirs if d != "__pycache__"]
+                for name in files:
+                    if name != ".DS_Store":
+                        full = os.path.join(base, name)
+                        rel = os.path.relpath(full, folder).replace(os.sep, "/")
+                        wanted[prefix + rel] = self.read(full)
+            self.assertEqual(packed, wanted, archive)
 
 
 if __name__ == "__main__":

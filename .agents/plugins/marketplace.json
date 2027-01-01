@@ -1,0 +1,20 @@
+{
+  "name": "hype-sniffer",
+  "interface": {
+    "displayName": "HypeSniffer"
+  },
+  "plugins": [
+    {
+      "name": "hype-sniffer",
+      "source": {
+        "source": "local",
+        "path": "./chatgpt/hype-sniffer"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

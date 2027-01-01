@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hype-sniffer",
+  "version": "3.1.0",
+  "description": "Checks owner experience, long-term failures, safety and paid influence, then gives up to 5 picks with photos, store prices and sources.",
+  "author": {
+    "name": "calphonic"
+  },
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HypeSniffer",
+        "shortDescription": "Something smells sponsored.",
+        "longDescription": "Checks owner experience, long-term failures, safety and paid influence, then gives up to 5 picks with photos, store prices and sources.",
+        "developerName": "calphonic",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/calphonic/hype-sniffer",
+        "defaultPrompt": [
+          "sniff this: best TV under $750"
+        ]
+      }
+    }
+  }
+}

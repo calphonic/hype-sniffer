@@ -1,0 +1,5 @@
+interface:
+  display_name: "HypeSniffer"
+  short_description: "Something smells sponsored."
+policy:
+  allow_implicit_invocation: true

@@ -2,24 +2,22 @@
 
 *Something smells sponsored.*
 
-Checked against official OpenAI pages on 2026-12-31. Nothing here has been tested in ChatGPT yet. Menus change, so trust what you see over this page.
+Checked against official OpenAI pages on 2027-01-01. Nothing here has been tested in ChatGPT yet. Menus change, so trust what you see over this page.
 
-## Which route?
-- **Business, Enterprise, Healthcare or Edu:** try the native Skill (route A).
-- **Free, Go, Plus or Pro:** use a Project (route B). OpenAI's [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) page says Skills are available to "eligible ChatGPT Business, Enterprise, Healthcare, and Edu users, subject to workspace settings and product availability." It does not list the other plans. If you are on one of them and do see a Skills tab, route A is worth trying.
+## Route A: plugin ZIP on the web
+1. Click [hype-sniffer-chatgpt.zip](hype-sniffer-chatgpt.zip), then "Download raw file". Don't unzip it.
+2. In ChatGPT on the web, open **Plugins**, select **Add**, then **Add ZIP file**, and choose it.
+3. Start a new chat and say `sniff this: <what you want to buy>`.
 
-Both routes use the same `SKILL.md`, unchanged.
+OpenAI's [plugins page](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) says ZIP upload is there "when the upload option is available" and does not say which plans have it. If you don't see it, use route C.
 
-## A. Native Skill
-1. In the sidebar, open **Plugins**, then the **Plugin Directory**, then the **Skills** tab.
-2. Choose **Add**, then **Upload from your computer**.
-3. Select `hype-sniffer.zip`. OpenAI's page does not state which file formats or sizes are accepted. If the zip is rejected, follow the on-screen message, or use route B.
-4. ChatGPT scans uploads. The Skill may show "Needs Review" or "Blocked". Workspace admins can also restrict uploads.
-5. Start a new chat and say `sniff this: <what you want to buy>`. ChatGPT chooses Skills automatically. If it does not, say "Use the HypeSniffer skill."
+## Route B: from this repository
+- **Codex CLI or ChatGPT desktop:** run `codex plugin marketplace add calphonic/hype-sniffer`, then install HypeSniffer from the plugins list.
+- **Workspace admins:** Admin > Plugins > Add > Import marketplace.
 
-## B. Project
+## Route C: Project (if you cannot add a plugin)
 1. On the web, hover over **Projects** in the sidebar and select **+**. Name it "HypeSniffer" and select **Create project**.
-2. Upload four files to the project: [`SKILL.md`](hype-sniffer/SKILL.md), and `deduplicate.py`, `evidence_audit.py` and `ownership_cost.py` from [`hype-sniffer/scripts/`](hype-sniffer/scripts). Four files fits the Free limit of 5 (Go and Plus: 25; Pro, Business, Enterprise and Edu: 40).
+2. Upload four files to the project: [`SKILL.md`](hype-sniffer/skills/hype-sniffer/SKILL.md), and `deduplicate.py`, `evidence_audit.py` and `ownership_cost.py` from [`scripts/`](hype-sniffer/skills/hype-sniffer/scripts). Four files fits the Free limit of 5 (Go and Plus: 25; Pro, Business, Enterprise and Edu: 40).
 3. Open the **•••** menu, then **Project settings**, and paste this into **Instructions**:
 
 ```

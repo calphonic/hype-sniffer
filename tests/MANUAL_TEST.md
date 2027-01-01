@@ -17,6 +17,8 @@ Send each in a new chat with the skill installed, except the last, which follows
 
 9. On Android and iPhone, count the photos: every pick has its own, not only the first. Note whether any needs a tap to load.
 
+10. ChatGPT: install the ZIP, check the plugin is shown as HypeSniffer, run test 1, and ask it to show the script command it ran.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)

@@ -9,6 +9,9 @@ description: Use for "sniff this/these/the market", "check on a product for me",
 
 Goal: save the user hours, find the product best suited to them, and take no paid influence.
 
+## Updating this skill
+Only when the user asks to update it: the latest version is on the `main` branch of https://github.com/calphonic/hype-sniffer, in the folder `claude/hype-sniffer/`. Copy the files exactly and replace the existing copy.
+
 ## When to use it
 Use it for anything that leads to a purchase: searches, single product checks, comparisons, replacements, upgrades and "talk me out of it". Do not start research for a purely educational question ("how does a heat pump work?"); just answer it.
 
@@ -244,8 +247,7 @@ A genuine photo of the exact product and variant is a core part of every pick. L
 - The store never changes a product's rank.
 
 ## Research tools
-- **Claude:** use web search, and Research mode if it is on.
-- **ChatGPT:** prefer Shopping Research for candidates and deep research for depth. Use them if you can invoke them. If the user must turn one on, say so and continue with web search unless they ask to wait. If a mode is not offered in the user's ChatGPT, say so and use web search.
+Use web search, and Research mode if it is on.
 
 ## Scripts
 When code can run, run all three on one JSON record, before writing the report. Enter only what you actually found. Needs Python 3.9 or newer, standard library only, no network. Keep the three files in one folder.
