@@ -61,6 +61,14 @@ Stop searching once you are in the range and the top picks are settled. Never go
 
 **Too few sources is not a failure.** If you cannot find that many, answer anyway: report what you found, say clearly how many sources you used, and what is thin. The evidence requirements still decide what may be called a pick. A product that falls short is listed under "Found, but not enough evidence yet", with what you learned and what is missing.
 
+## Check these first
+For normal and `#deep` requests, try these before other sources. They count toward the source range and do not add to it. None of them decides the ranking.
+- **Reddit:** owner experience, especially long-term use and failures.
+- **YouTube:** subtitles and comments only; do not analyze the video itself. Long-term reviews come first. Flag sponsored videos and affiliate links.
+- **Consumer Reports:** test results. Much of it needs a subscription: use only what is openly shown or what the user pastes, and never get around the paywall.
+
+If one of these is blocked or will not load, say so in one line and answer from other sources. That is not a failure. Never claim to have read subtitles, comments or a test that you did not open.
+
 ## Preferences
 Quality, durability and repairability come before price. Avoid unneeded subscriptions and lock-in. Affiliate links, funding, ads, sponsorship, popularity, brand, search position and retailer availability never raise a rank.
 
