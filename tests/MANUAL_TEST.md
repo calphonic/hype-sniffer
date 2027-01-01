@@ -9,6 +9,8 @@ Send each in a new chat with the skill installed, except the last, which follows
 4. `/sniff`: the reply is "What are we sniffing out today?"
 5. `Why number one over number two?`: full reasons with sources, requirements remembered.
 
+6. Without the word "sniff", in new chats: `What are the top 5 air fryers?`, `Most effective carpet stain remover?`, `Which dishwasher is quietest?` should each use the skill. `What is the best way to learn Spanish?` should not.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)

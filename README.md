@@ -25,6 +25,7 @@ For ChatGPT, follow [CHATGPT.md](CHATGPT.md).
 - sniff the market: find the best in a category
 - /sniff followed by anything
 - details / compare these / why this one?
+- Or just ask in your own words: "what are the 5 best air fryers?"
 - Options: #quick #deep #durability #value #budget $500
 
 ### /sniff in Claude Code

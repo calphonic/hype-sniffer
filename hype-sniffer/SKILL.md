@@ -1,6 +1,6 @@
 ---
 name: hype-sniffer
-description: Use for "sniff this/these/the market", "check on a product for me", or any request to find, compare or vet a product to buy. Ranks up to 5 picks backed by evidence.
+description: Use for "sniff this/these/the market", "check on a product for me", or any wording that asks which product is best or top, or to find, compare or vet one to buy. Up to 5 evidence-backed picks.
 ---
 
 # HypeSniffer
@@ -11,6 +11,15 @@ Goal: save the user hours, find the product best suited to them, and take no pai
 
 ## When to use it
 Use it for anything that leads to a purchase: searches, single product checks, comparisons, replacements, upgrades and "talk me out of it". Do not start research for a purely educational question ("how does a heat pump work?"); just answer it.
+
+### No set phrase is needed
+Judge the meaning, not the words. Use this skill whenever the user wants to know which product, or type of product, is the best, most effective, most reliable or otherwise worth buying. For example:
+- "What are the top 5 air fryers?" or "what are the 5 best?"
+- "Most effective stain remover for carpet"
+- "Which dishwasher is quietest?"
+- "Is this vacuum any good?" or "what should I get for a small kitchen?"
+
+These are examples, not a list to match. "Top 5" still means up to 5: if fewer qualify, say so. Do not use it for "best" questions that are not about something to buy, such as the best way to learn a language.
 
 ## Commands
 - "sniff this", "sniff this for me", "check on a product for me": full research (the default). Compare a named product with its strongest rivals.

@@ -646,15 +646,18 @@ class Wording(unittest.TestCase):
 
     def test_description_is_exact(self):
         self.assertIn(
-            '\ndescription: Use for "sniff this/these/the market", "check on '
-            'a product for me", or any request to find, compare or vet a '
-            'product to buy. Ranks up to 5 picks backed by evidence.\n',
+            '\ndescription: %s\n' % (
+                'Use for "sniff this/these/the market", "check on a product '
+                'for me", or any wording that asks which product is best or '
+                'top, or to find, compare or vet one to buy. Up to 5 '
+                'evidence-backed picks.'),
             self.text(SKILL_DIR, "SKILL.md"))
 
     def test_rules_are_written(self):
         skill = self.text(SKILL_DIR, "SKILL.md")
         for phrase in (
                 "What are we sniffing out today?", "talk me out of it",
+                "Judge the meaning, not the words",
                 "Up to 5 picks", "My recommendation", "photo unavailable",
                 "are hard limits", "are flexible", "not enough evidence",
                 "Never hide a safety concern",
