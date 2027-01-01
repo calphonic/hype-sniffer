@@ -15,7 +15,7 @@ Both routes use the same `SKILL.md`, unchanged.
 2. Choose **Add**, then **Upload from your computer**.
 3. Select `HypeSniffer.zip`. OpenAI's page does not state which file formats or sizes are accepted. If the zip is rejected, follow the on-screen message, or use route B.
 4. ChatGPT scans uploads. The Skill may show "Needs Review" or "Blocked". Workspace admins can also restrict uploads.
-5. Start a new chat and say `vett this: <product>`. ChatGPT chooses Skills automatically. If it does not, say "Use the HypeSniffer skill."
+5. Start a new chat and say `sniff this: <product>`. ChatGPT chooses Skills automatically. If it does not, say "Use the HypeSniffer skill."
 
 ## B. Project
 1. On the web, hover over **Projects** in the sidebar and select **+**. Name it "HypeSniffer" and select **Create project**.
@@ -30,7 +30,7 @@ them, follow its manual fallback and say that no script ran. Never say a script
 ran unless it did. If you cannot open SKILL.md, say so before doing anything.
 ```
 
-4. Start a chat inside the project and say `vett this: <product>`.
+4. Start a chat inside the project and say `sniff this: <product>`.
 
 OpenAI's [Projects page](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) states no length limit for instructions, which is why the method stays in a file.
 
@@ -42,4 +42,4 @@ OpenAI's [Projects page](https://help.openai.com/en/articles/10169521-projects-i
 Neither the Skills page nor the Projects page says that bundled Python scripts will run. ChatGPT's [data analysis](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt) can run Python, but whether it can reach these files on your plan is untested. The report's Research notes should say which scripts ran. To check, ask: "Show the command you ran and its output."
 
 ## First check
-Send `vett this #quick: <a product you already know well>`. Confirm that the reply puts the verdict first, labels each source full, snippet only or blocked, gives three separate confidence ratings, and says whether scripts ran. Open a few links and make sure they support the claims beside them.
+Send `sniff this #quick: <a product you already know well>`. Confirm that the reply puts the verdict first, labels each source full, snippet only or blocked, gives three separate confidence ratings, and says whether scripts ran. Open a few links and make sure they support the claims beside them.

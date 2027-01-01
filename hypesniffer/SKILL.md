@@ -1,6 +1,6 @@
 ---
 name: hypesniffer
-description: Use for "check on a product for me", "vett this", "vett these", "vett the market" or buying advice. Researches reviews, failures and bias, then ranks up to 3 picks with sources and confidence.
+description: Use for "sniff" or "vett" this/these/the market, "check on a product for me" or buying advice. Checks reviews, failures and bias; ranks up to 3 picks with sources and confidence.
 ---
 
 # HypeSniffer
@@ -10,9 +10,9 @@ description: Use for "check on a product for me", "vett this", "vett these", "ve
 Goal: save the user hours, find the product best suited to them, and take no paid influence.
 
 ## Commands
-- "Check on a product for me", "vett this", "vett this for me": full research (the default). Compare a named product with its strongest rivals.
-- "Vett these": compare the named products.
-- "Vett the market": find the best in a category.
+- "Check on a product for me", "sniff this", "vett this", "vett this for me": full research (the default). Compare a named product with its strongest rivals.
+- "Sniff these" or "vett these": compare the named products.
+- "Sniff the market" or "vett the market": find the best in a category.
 
 Optional hashtags or plain words, combinable:
 - `#quick`: shorter, and labeled preliminary.

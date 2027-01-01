@@ -1,11 +1,11 @@
-# 🐸 HypeSniffer
-**Something smells sponsored.**
+# HypeSniffer
+**Something Smells Sponsored**
 
 Product research that checks real owner experience, long-term failures and paid
 influence, then gives up to 3 picks, or tells you not to buy.
 
 ## Install in Claude
-1. Download hype-sniffer.zip from this page. Don't unzip it.
+1. Download HypeSniffer.zip from this page. Don't unzip it.
 2. In Claude, open Customize > Skills (some versions show Plugins) and upload
    it. Code execution must be turned on.
 3. Start a new chat and say: check on a product for me
