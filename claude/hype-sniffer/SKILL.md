@@ -54,7 +54,7 @@ Modifiers never relax safety checks, commercial-bias rules, source labels or unc
 ## How many sources
 Keep it fast. A source is a page you opened and read; search snippets do not count.
 - `#quick`: about 8.
-- Normal: 10 to 15.
+- Normal: 9 to 15.
 - `#deep`: 15 to 30.
 
 Stop searching once you are in the range and the top picks are settled. Never go past the top of the range except to finish a safety or recall check, which is never skipped.
