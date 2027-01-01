@@ -11,6 +11,8 @@ Send each in a new chat with the skill installed, except the last, which follows
 
 6. Without the word "sniff", in new chats: `What are the top 5 air fryers?`, `Most effective carpet stain remover?`, `Which dishwasher is quietest?` should each use the skill. `What is the best way to learn Spanish?` should not.
 
+7. On a phone, check the layout of any answer above: a short take, one card per pick with the photo on top, a store table with working links, an at-a-glance table, then the follow-ups.
+
 Outside Claude Code, if typing `/` opens a menu, note that and use "sniff this" instead.
 
 ## Python unavailable (NOT behavior-tested)

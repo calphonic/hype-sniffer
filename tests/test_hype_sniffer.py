@@ -731,6 +731,8 @@ class Wording(unittest.TestCase):
                 "every store named has a link",
                 "Give no recommendation list until the scripts have run",
                 "**Card check.**",
+                "Layout of the first answer", "| Store | Price |",
+                "Skip and show recommendations",
                 "Up to 5 picks", "My recommendation", "photo unavailable",
                 "are hard limits", "are flexible", "not enough evidence",
                 "Never hide a safety concern",
