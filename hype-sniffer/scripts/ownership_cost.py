@@ -7,6 +7,7 @@ Unknown costs are reported, never treated as zero. Repurchase of the whole
 product is a scenario, computed only when a lifespan and its basis are given.
 Python 3.9 or newer. Standard library only. Needs deduplicate.py beside it.
 """
+import datetime
 import os
 import sys
 from decimal import ROUND_HALF_UP, Decimal
@@ -93,13 +94,26 @@ def cost_for(product, years):
 
 CONDITIONAL = {"membership", "rebate", "conditional_discount"}
 FITS = ("yes", "yes_before_unknown_costs")
+MAX_PRICE_AGE_DAYS = 1      # "this search", allowing for passing midnight
 
 
-def price_check(product, limit):
+def unconfirmed_reasons(item, search_date):
+    reasons = [] if item["page_opened"] else ["store page not opened"]
+    age = (search_date
+           - datetime.date.fromisoformat(item["date_checked"])).days
+    if age > MAX_PRICE_AGE_DAYS:
+        reasons.append("old date")
+    elif age < 0:
+        reasons.append("date is after the search")
+    return reasons
+
+
+def price_check(product, limit, search_date):
     """Lowest verified price and whether a hard limit is met.
 
-    Only new offers without membership, rebate or conditional terms can set
-    the lowest price or show that a limit is met.
+    Only prices read on an opened store page during this search count. Of
+    those, only new offers without membership, rebate or conditional terms can
+    set the lowest price or show that a limit is met.
     """
     offers = []
     for item in product.get("offers") or []:
@@ -108,13 +122,15 @@ def price_check(product, limit):
             "store": item["store"], "url": item["url"], "known_total": total,
             "unknown": [k for k in ("shipping", "fees") if item[k] is None],
             "condition": item["condition"], "flags": item["flags"],
-            "date_checked": item["date_checked"]})
+            "date_checked": item["date_checked"],
+            "unconfirmed": unconfirmed_reasons(item, search_date)})
     offers.sort(key=lambda o: o["known_total"])
-    plain = [o for o in offers if o["condition"] == "new"
+    confirmed = [o for o in offers if not o["unconfirmed"]]
+    plain = [o for o in confirmed if o["condition"] == "new"
              and not CONDITIONAL & set(o["flags"])]
     complete = [o for o in plain if not o["unknown"]]
     lowest = (complete or plain or [None])[0]
-    stores = len({o["store"].strip().casefold() for o in offers})
+    stores = len({o["store"].strip().casefold() for o in confirmed})
 
     within = None
     if limit is not None:
@@ -123,15 +139,15 @@ def price_check(product, limit):
         elif any(o["known_total"] <= limit for o in plain):
             within = "yes_before_unknown_costs"
         elif any(o["known_total"] <= limit and o["condition"] == "new"
-                 for o in offers):
+                 for o in confirmed):
             within = "only_with_conditions"
-        elif any(o["condition"] == "new" for o in offers):
+        elif any(o["condition"] == "new" for o in confirmed):
             within = "no"
         else:
             within = "not_confirmed"
 
     notes = []
-    if not offers:
+    if not confirmed:
         notes.append("no verified price")
     elif stores < 2:
         notes.append("only %d store verified; do not drop the product for this"
@@ -141,6 +157,10 @@ def price_check(product, limit):
         notes.append("a cheaper listing has unknown shipping or fees")
     for offer in offers:
         offer["known_total"] = money(offer["known_total"])
+        if offer["unconfirmed"]:
+            notes.append("UNCONFIRMED %s %s (%s): %s" % (
+                offer["store"], offer["known_total"],
+                ", ".join(offer["unconfirmed"]), offer["url"]))
     return {
         "lowest_verified": lowest,
         "stores": stores,
@@ -152,10 +172,14 @@ def price_check(product, limit):
 
 
 def ownership(record):
+    given = record.get("search_date")
+    search_date = (datetime.date.fromisoformat(given) if given
+                   else datetime.date.today())
     products = []
     for product in record["products"]:
         life = product.get("lifespan_years")
-        check = price_check(product, record.get("hard_price_limit"))
+        check = price_check(product, record.get("hard_price_limit"),
+                            search_date)
         products.append({
             "name": product["name"],
             "price_check": check,

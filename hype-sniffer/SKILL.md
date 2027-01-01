@@ -81,7 +81,7 @@ Paid endorsements and manufacturer ads do not count. Flag free samples and affil
 - Confirm that picks are sold in the user's market. Availability never improves a quality rank.
 
 ## Final check
-Reopen the sources behind key claims. Confirm each supports its claim for the exact model and revision, including qualifications and contradictions. Lower confidence if this fails.
+Before answering, check that every store named has a link. Reopen the sources behind key claims. Confirm each supports its claim for the exact model and revision, including qualifications and contradictions. Lower confidence if this fails.
 
 ## Results
 The first answer is compact enough to read on a phone. Lead with the verdict when it is anything but "buy": keep what you own, wait, or buy nothing.
@@ -112,7 +112,8 @@ Give it when the user says "details", "compare these" or "why this one?":
 A genuine photo of the exact product and variant is a core part of every pick. Look in this order: the store page, then the maker's page, then shopping or image search. Show it small inline if the app allows, otherwise give a clickable image link. Use only an image address you actually retrieved. Never use emojis, icons, drawings, generated images or a similar model. If none is found, write "photo unavailable".
 
 ## Prices
-- Check several reputable stores and highlight the lowest verified price found. Link to the exact listing.
+- Show a price only with a link to that store's own product page, opened during this search. A price from another site is a lead: open the store page, or label it "unconfirmed" and still link the store. Use only links you actually retrieved; with no store link, leave the price out.
+- Check several reputable stores and highlight the lowest verified price found. An unconfirmed price is never the lowest verified price and does not show that a limit is met.
 - Compare the same model and condition, new by default.
 - Include known shipping and fees. Flag memberships, rebates, marketplace sellers, refurbished items and conditional discounts. Record the date checked.
 - If fewer than 2 stores can be verified, show what there is. Do not drop a strong pick for limited store coverage.
@@ -135,7 +136,7 @@ python3 scripts/ownership_cost.py record.json
 Add `--json results.json` to also save results, or `--json -` to print only JSON. Order of work: run `deduplicate.py`, read the flagged pairs in context, add only true duplicates to `confirmed_duplicates`, then run the other two.
 
 ### Record format
-All fields shown are required, except `long_term_months`, `long_term_reason`, `confirmed_duplicates`, `lifespan_years`, `picks`, `hard_price_limit`, `offers` and `photo_url`. Unrecognized fields are rejected.
+All fields shown are required, except `long_term_months`, `long_term_reason`, `confirmed_duplicates`, `lifespan_years`, `picks`, `hard_price_limit`, `search_date`, `offers` and `photo_url`. Unrecognized fields are rejected.
 
 - `sources[]`: one entry per review, comment or test, **not per page**. `type`: test, owner, safety, other. `access`: full, snippet, blocked. `relationship`: independent, affiliate, sample, paid, unknown. `author`, `ownership_months` and `publication_date` may be null when unknown. `text` is the words or your notes on them; it is required when access is full. `model_verified` is true only if the source is about the exact model and revision of every product that lists it.
 - Use a public handle or a label such as "owner A" for `author`. Enter no real names, emails or other personal data, and delete the record when you are done.
@@ -145,10 +146,11 @@ All fields shown are required, except `long_term_months`, `long_term_reason`, `c
 - `lifespan_years`: `{"years": 3, "basis": "..."}`. Include it only with a real basis. Never invent one.
 - `picks`: product names in rank order, at most 5, no repeats.
 - `hard_price_limit`: only for a hard limit such as "under $900". Leave it out for "around".
-- `offers`: one per store listing you read: `store`, `url` (no tracking parameters), `price`, `shipping` and `fees` (null if unknown), `condition` (new, open_box, refurbished, used), `flags` (membership, rebate, marketplace_seller, conditional_discount), `date_checked`.
+- `offers`: one per store listing you read: `store`, `url` (no tracking parameters), `price`, `shipping` and `fees` (null if unknown), `condition` (new, open_box, refurbished, used), `flags` (membership, rebate, marketplace_seller, conditional_discount), `date_checked`, `page_opened` (true only if you opened that store's product page and read the price there).
+- `search_date`: the date of this search (today if left out). A price dated more than a day earlier is old.
 - `photo_url`: the retrieved image address, or null.
 
-`evidence_audit.py` rejects picks whose evidence is insufficient. `ownership_cost.py` reports the lowest verified price, limited store coverage, missing photos and picks that break a hard price limit.
+`evidence_audit.py` rejects picks whose evidence is insufficient. `ownership_cost.py` reports the lowest verified price, unconfirmed or old prices, limited store coverage, missing photos and picks that break a hard price limit.
 
 Example (the URLs are placeholders for the format, not real evidence):
 
@@ -159,6 +161,7 @@ Example (the URLs are placeholders for the format, not real evidence):
   "long_term_months": 12,
   "long_term_reason": null,
   "hard_price_limit": 350,
+  "search_date": "2026-12-01",
   "picks": ["Example Kettle X1"],
   "sources": [
     {"id": "t1", "url": "https://lab.example.com/kettle-x1", "type": "test", "access": "full",
@@ -187,9 +190,9 @@ Example (the URLs are placeholders for the format, not real evidence):
      "photo_url": "https://maker.example.com/images/x1.jpg",
      "offers": [
        {"store": "Store A", "url": "https://store-a.example.com/x1", "price": 300, "shipping": 0, "fees": 0,
-        "condition": "new", "flags": [], "date_checked": "2026-12-01"},
+        "condition": "new", "flags": [], "date_checked": "2026-12-01", "page_opened": true},
        {"store": "Store B", "url": "https://store-b.example.com/x1", "price": 315, "shipping": null, "fees": null,
-        "condition": "new", "flags": ["marketplace_seller"], "date_checked": "2026-12-01"}
+        "condition": "new", "flags": ["marketplace_seller"], "date_checked": "2026-12-01", "page_opened": false}
      ],
      "recurring": [{"name": "descaler", "status": "estimated", "amount": 25}],
      "parts": [],
@@ -216,5 +219,5 @@ If code cannot run, apply the same rules by hand and write in Research notes: "N
 
 1. **Duplicates:** compare links (ignoring tracking parameters such as `utm_*`), identical short text and closely similar longer text, including copies across sites. Read each suspect pair in context. Only confirmed duplicates change counts. Delete nothing.
 2. **Evidence:** list the sources for each product, strike those not fully read, not exact-model or paid, count duplicates once, then apply the three levels above.
-3. **Picks and prices:** at most 5, no repeats, none with requirements not met. The lowest price must be a new listing without conditions, including known shipping and fees. A pick must fit every hard limit.
+3. **Picks and prices:** at most 5, no repeats, none with requirements not met. Every store named needs a link. The lowest price must be a new listing without conditions, read on an opened store page during this search, including known shipping and fees. A pick must fit every hard limit.
 4. **Cost**, for 1, 3, 5 and 10 years: purchase + (yearly costs × years) + each part × number of replacements due before the end + whole-product repurchases due before the end. A replacement due exactly at the end is excluded. Model repurchase only with a stated lifespan and basis, and label it a scenario. After a repurchase, restart the part schedule. Keep documented, estimated and unknown separate. If anything is unknown, mark the total incomplete.

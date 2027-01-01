@@ -162,7 +162,8 @@ def is_tracking_param(host, key):
 
 def _offer(value, where):
     _object(value, where, ("store", "url", "price", "shipping", "fees",
-                           "condition", "flags", "date_checked"))
+                           "condition", "flags", "date_checked",
+                           "page_opened"))
     _text(value["store"], where + ".store")
     _url(value["url"], where + ".url")
     parts = urlsplit(value["url"])
@@ -177,6 +178,7 @@ def _offer(value, where):
         if value[key] is not None:
             value[key] = _number(value[key], "%s.%s" % (where, key),
                                  Decimal(0), MAX_AMOUNT)
+    _boolean(value["page_opened"], where + ".page_opened")
     _choice(value["condition"], where + ".condition", CONDITIONS)
     for flag in _list(value["flags"], where + ".flags"):
         _choice(flag, where + ".flags", OFFER_FLAGS)
@@ -263,7 +265,7 @@ def validate(record):
     """Check a parsed record, fill defaults and return it."""
     _object(record, "record", ("market", "currency", "sources", "products"),
             ("long_term_months", "long_term_reason", "confirmed_duplicates",
-             "picks", "hard_price_limit"))
+             "picks", "hard_price_limit", "search_date"))
     _text(record["market"], "market")
     _text(record["currency"], "currency")
 
@@ -307,6 +309,8 @@ def validate(record):
         if product["name"] in names:
             _fail("products[%d].name" % n, "duplicate product name")
         names.add(product["name"])
+
+    _date(record.get("search_date"), "search_date")
 
     if record.get("picks") is not None:
         picks = _list(record["picks"], "picks")

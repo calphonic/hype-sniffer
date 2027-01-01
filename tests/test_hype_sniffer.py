@@ -524,7 +524,7 @@ class Whole(Base):
 def offer(store="A", price=700, **changes):
     base = {"store": store, "url": "https://%s.test/item" % store.lower(),
             "price": price, "shipping": 0, "fees": 0, "condition": "new",
-            "flags": [], "date_checked": "2027-01-01"}
+            "flags": [], "date_checked": "2027-01-01", "page_opened": True}
     base.update(changes)
     return base
 
@@ -570,7 +570,8 @@ class Picks(Base):
 class Prices(Base):
     def check(self, offers, limit=750, **product):
         data = record(good_sources(), dict(product, offers=offers),
-                      hard_price_limit=limit, picks=["Widget 1"])
+                      hard_price_limit=limit, picks=["Widget 1"],
+                      search_date="2027-01-01")
         result = self.result("ownership_cost.py", data)
         return result, result["products"][0]["price_check"]
 
@@ -613,6 +614,32 @@ class Prices(Base):
                             record(good_sources(), {"offers": [offer()]},
                                    picks=["Widget 1"]))
         self.assertTrue(audit["picks"][0]["allowed"])
+
+    def test_unopened_or_old_price_is_unconfirmed(self):
+        for changes, why in (({"page_opened": False}, "store page not opened"),
+                             ({"date_checked": "2026-12-30"}, "old date"),
+                             ({"date_checked": "2027-01-02"},
+                              "date is after the search")):
+            with self.subTest(changes=changes):
+                result, got = self.check([offer(**changes)])
+                self.assertEqual(got["offers"][0]["unconfirmed"], [why])
+                self.assertIsNone(got["lowest_verified"])
+                self.assertEqual(got["stores"], 0)
+                self.assertEqual(got["within_hard_limit"], "not_confirmed")
+                self.assertEqual(result["picks_outside_limit"], ["Widget 1"])
+                self.assertIn("UNCONFIRMED", " ".join(got["notes"]))
+                self.assertIn(got["offers"][0]["url"], " ".join(got["notes"]))
+
+    def test_unconfirmed_price_never_beats_a_confirmed_one(self):
+        _, got = self.check([offer("A", 100, page_opened=False),
+                             offer("B", 700, date_checked="2026-12-31")])
+        self.assertEqual(got["lowest_verified"]["store"], "B")
+
+    def test_page_opened_is_required(self):
+        bad = offer()
+        del bad["page_opened"]
+        self.assert_rejected(record(good_sources(), {"offers": [bad]}),
+                             contains="page_opened")
 
     def test_missing_photo(self):
         for extra in ({}, {"photo_url": None}):
@@ -658,6 +685,8 @@ class Wording(unittest.TestCase):
         for phrase in (
                 "What are we sniffing out today?", "talk me out of it",
                 "Judge the meaning, not the words",
+                "opened during this search",
+                "every store named has a link",
                 "Up to 5 picks", "My recommendation", "photo unavailable",
                 "are hard limits", "are flexible", "not enough evidence",
                 "Never hide a safety concern",
