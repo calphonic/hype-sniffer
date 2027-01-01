@@ -18,16 +18,7 @@ OpenAI's [plugins page](https://help.openai.com/en/articles/20001256-plugins-in-
 ## Route C: Project (if you cannot add a plugin)
 1. On the web, hover over **Projects** in the sidebar and select **+**. Name it "HypeSniffer" and select **Create project**.
 2. Upload four files to the project: [`SKILL.md`](hype-sniffer/skills/hype-sniffer/SKILL.md), and `deduplicate.py`, `evidence_audit.py` and `ownership_cost.py` from [`scripts/`](hype-sniffer/skills/hype-sniffer/scripts). Four files fits the Free limit of 5 (Go and Plus: 25; Pro, Business, Enterprise and Edu: 40).
-3. Open the **•••** menu, then **Project settings**, and paste this into **Instructions**:
-
-```
-For "sniff" or "/sniff" requests any product search, check or comparison, and any question about which product is best, first read SKILL.md in this
-project's files and follow all of it. The scripts it names are the three .py
-files in this project (there may be no scripts/ folder). If you cannot run
-them, follow its manual fallback and say that no script ran. Never say a script
-ran unless it did. If you cannot open SKILL.md, say so before doing anything.
-```
-
+3. Open the **•••** menu, then **Project settings**, and paste the text from [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into **Instructions**.
 4. Start a chat inside the project and say `sniff this: <product>`.
 
 OpenAI's [Projects page](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) states no length limit for instructions, which is why the method stays in a file.

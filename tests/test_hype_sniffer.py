@@ -829,6 +829,18 @@ class Editions(unittest.TestCase):
         self.assertTrue(os.path.isfile(
             os.path.join(self.ROOT, path, "plugin.json")))
 
+    def test_chatgpt_features_are_written(self):
+        text = self.read(self.GPT, "SKILL.md").decode("utf-8")
+        for phrase in ("Shopping Research", "never decide the ranking",
+                       "Deep research", "manufacturer ownership",
+                       "side-by-side comparison table",
+                       "ten-year ownership cost chart",
+                       "Replacement cost scenarios",
+                       "priorities changed", "downloadable research report"):
+            self.assertIn(phrase, text)
+        self.assertTrue(os.path.isfile(os.path.join(
+            self.ROOT, "chatgpt", "PROJECT-INSTRUCTIONS.md")))
+
     def test_zips_match_the_folders(self):
         for archive, folder, prefix in (
                 (("claude", "hype-sniffer.zip"), self.CLAUDE,

@@ -252,7 +252,14 @@ A genuine photo of the exact product and variant is a core part of every pick. L
 - Use them if you can invoke them. If the user must turn one on, say so and continue with web search unless they ask to wait. If a mode is not offered, say so and use web search.
 
 ## Extras on request
-When data analysis is available, offer but do not force: a ten-year ownership cost chart, replacement cost scenarios, a downloadable report, and how the ranking would change if the user's priorities changed. Use only figures from the record.
+After the normal answer, offer these in one line; build one only when asked. Use interactive tables and charts when the app has them, otherwise plain ones. Use only figures from the record, and say which are estimated or unknown.
+- A side-by-side comparison table of the picks.
+- A ten-year ownership cost chart.
+- Replacement cost scenarios.
+- How the ranking would change if the user's priorities changed.
+- A downloadable research report.
+
+Charts use the output of `ownership_cost.py`. If no script ran, say so on the chart.
 
 ## Scripts
 When code can run, run all three on one JSON record, before writing the report. Enter only what you actually found. Needs Python 3.9 or newer, standard library only, no network. Keep the three files in one folder.
